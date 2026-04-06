@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="삼성전자 2025년 4분기 배당금 계산기 — 특별배당 포함, 세후 실수령액 계산">
+<meta property="og:title" content="삼성전자 배당금 계산기 2025 Q4">
+<meta property="og:description" content="보통주·우선주 보유 주수를 입력하면 세후 실수령액을 즉시 계산해 드립니다.">
+<title>삼성전자 배당금 계산기 · 2025 Q4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --surface2: #1f1f1f;
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.14);
+    --text: #f0f0f0;
+    --text-muted: #888;
+    --text-dim: #555;
+    --accent: #1DB954;
+    --accent-dim: rgba(29,185,84,0.12);
+    --accent-border: rgba(29,185,84,0.3);
+    --blue: #4FC3F7;
+    --blue-dim: rgba(79,195,247,0.1);
+    --warn: #FFB74D;
+    --warn-dim: rgba(255,183,77,0.1);
+    --red: #EF5350;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'Nanum Gothic', sans-serif;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  html { font-size: 16px; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ─── TOP BAR ─── */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-title { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: var(--text-muted); text-transform: uppercase; }
+  .topbar-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--accent-dim);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+    padding: 3px 8px;
+    border-radius: 20px;
+  }
+
+  /* ─── MAIN ─── */
+  .main { max-width: 480px; margin: 0 auto; padding: 24px 16px 80px; }
+
+  /* ─── HERO ─── */
+  .hero { margin-bottom: 28px; }
+  .hero-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .hero-title {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .hero-sub { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+  /* ─── TABS ─── */
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+  .tab {
+    padding: 12px 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    cursor: pointer;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    transition: all 0.18s;
+    text-align: center;
+    line-height: 1.4;
+  }
+  .tab .code { font-family: var(--mono); font-size: 11px; color: var(--text-dim); margin-top: 2px; display: block; }
+  .tab.active {
+    border-color: var(--accent-border);
+    background: var(--accent-dim);
+    color: var(--accent);
+  }
+  .tab.active .code { color: var(--accent); opacity: 0.7; }
+
+  /* ─── INFO CARD ─── */
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0 16px;
+    margin-bottom: 20px;
+  }
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-key { color: var(--text-muted); }
+  .info-val { font-family: var(--mono); font-weight: 500; color: var(--text); }
+  .info-val.green { color: var(--accent); }
+
+  /* ─── INPUT ─── */
+  .input-section { margin-bottom: 24px; }
+  .input-label { font-size: 12px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10px; display: block; }
+  .input-wrap { position: relative; }
+  .shares-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 14px 48px 14px 16px;
+    font-family: var(--mono);
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.18s;
+    -moz-appearance: textfield;
+  }
+  .shares-input::-webkit-inner-spin-button,
+  .shares-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .shares-input:focus { border-color: var(--accent-border); }
+  .input-unit {
+    position: absolute;
+    right: 16px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  /* ─── QUICK CHIPS ─── */
+  .chips { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .chip {
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .chip:hover { border-color: var(--border-strong); color: var(--text); }
+
+  /* ─── RESULT ─── */
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+  }
+  .metric-label { font-size: 11px; color: var(--text-dim); margin-bottom: 8px; letter-spacing: 0.04em; }
+  .metric-value { font-family: var(--mono); font-size: 18px; font-weight: 500; color: var(--text); }
+  .metric-sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+  /* ─── NET CARD ─── */
+  .net-card {
+    background: var(--surface);
+    border: 1px solid var(--accent-border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .net-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+  }
+  .net-label { font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px; }
+  .net-value {
+    font-family: var(--mono);
+    font-size: 36px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 6px;
+    line-height: 1;
+  }
+  .net-value span { font-size: 18px; color: var(--text-muted); }
+  .net-detail { font-size: 12px; color: var(--text-muted); }
+
+  /* ─── BREAKDOWN ─── */
+  .breakdown {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .breakdown-title { font-size: 11px; font-weight: 700; color: var(--text-dim); letter-spacing: 0.06em; text-transform: uppercase; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .breakdown-row:last-child { border-bottom: none; font-weight: 700; }
+  .breakdown-key { color: var(--text-muted); }
+  .breakdown-val { font-family: var(--mono); color: var(--text); }
+  .breakdown-val.deduct { color: var(--red); }
+  .breakdown-val.total { color: var(--accent); font-size: 14px; }
+
+  /* ─── NOTE ─── */
+  .note-box {
+    background: var(--warn-dim);
+    border: 1px solid rgba(255,183,77,0.2);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 20px;
+  }
+  .note-box p { font-size: 12px; color: var(--warn); line-height: 1.7; }
+
+  /* ─── SHARE BTN ─── */
+  .share-btn {
+    width: 100%;
+    padding: 15px;
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.18s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .share-btn:hover { background: var(--surface2); border-color: var(--accent-border); color: var(--accent); }
+  .share-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--accent);
+    color: #000;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px 20px;
+    border-radius: 100px;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 999;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ─── FOOTER ─── */
+  .footer { text-align: center; margin-top: 32px; font-size: 11px; color: var(--text-dim); line-height: 1.8; }
+
+  @media (max-width: 360px) {
+    .net-value { font-size: 28px; }
+    .metric-value { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="topbar-title">삼성전자 배당</span>
+  <span class="topbar-badge">2025 Q4</span>
+</div>
+
+<div class="main">
+
+  <div class="hero">
+    <div class="hero-eyebrow">특별배당 포함 · 2026년 4월 중순 지급 예정</div>
+    <div class="hero-title">배당금 계산기</div>
+    <div class="hero-sub">보유 주수를 입력하면 원천징수(15.4%) 후<br>세후 실수령액을 즉시 계산합니다.</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setType('common')">
+      보통주
+      <span class="code">005930</span>
+    </button>
+    <button class="tab" onclick="setType('preferred')">
+      우선주
+      <span class="code">005935</span>
+    </button>
+  </div>
+
+  <div class="info-card">
+    <div class="info-row">
+      <span class="info-key">1주당 배당금 (세전)</span>
+      <span class="info-val" id="dps-display">566원</span>
+    </div>
+    <div class="info-row">
+      <span class="info-key">배당소득세</span>
+      <span class="info-val">14.0%</span>
+    </div>
+    <div class="info-row">
+      <span class="info-key">지방소득세</span>
+      <span class="info-val">1.4%</span>
+    </div>
+    <div class="info-row">
+      <span class="info-key">원천징수 합계</span>
+      <span class="info-val green">15.4%</span>
+    </div>
+  </div>
+
+  <div class="input-section">
+    <label class="input-label">보유 주수</label>
+    <div class="input-wrap">
+      <input type="number" class="shares-input" id="shares" value="100" min="0" inputmode="numeric" oninput="calc()" placeholder="0">
+      <span class="input-unit">주</span>
+    </div>
+    <div class="chips">
+      <button class="chip" onclick="setShares(100)">100주</button>
+      <button class="chip" onclick="setShares(500)">500주</button>
+      <button class="chip" onclick="setShares(1000)">1,000주</button>
+      <button class="chip" onclick="setShares(5000)">5,000주</button>
+      <button class="chip" onclick="setShares(10000)">10,000주</button>
+    </div>
+  </div>
+
+  <div class="result-grid">
+    <div class="metric">
+      <div class="metric-label">세전 총 배당금</div>
+      <div class="metric-value" id="gross-val">56,600</div>
+      <div class="metric-sub">원</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">원천징수 세금</div>
+      <div class="metric-value" id="tax-val">8,716</div>
+      <div class="metric-sub">원 (15.4%)</div>
+    </div>
+  </div>
+
+  <div class="net-card">
+    <div class="net-label">예상 실수령액</div>
+    <div class="net-value" id="net-val">47,884<span>원</span></div>
+    <div class="net-detail" id="net-detail">배당소득세 7,924원 + 지방소득세 792원 차감</div>
+  </div>
+
+  <div class="breakdown">
+    <div class="breakdown-title">세금 상세 내역</div>
+    <div class="breakdown-row">
+      <span class="breakdown-key">세전 배당금</span>
+      <span class="breakdown-val" id="b-gross">56,600원</span>
+    </div>
+    <div class="breakdown-row">
+      <span class="breakdown-key">배당소득세 (14%)</span>
+      <span class="breakdown-val deduct" id="b-income">— 7,924원</span>
+    </div>
+    <div class="breakdown-row">
+      <span class="breakdown-key">지방소득세 (1.4%)</span>
+      <span class="breakdown-val deduct" id="b-local">— 792원</span>
+    </div>
+    <div class="breakdown-row">
+      <span class="breakdown-key">실수령액</span>
+      <span class="breakdown-val total" id="b-net">47,884원</span>
+    </div>
+  </div>
+
+  <div class="note-box">
+    <p>⚠ 연간 금융소득(이자+배당) 합계가 <strong>2,000만원 초과</strong> 시 종합소득세 신고 대상이 될 수 있습니다. 세금은 원 단위 절사 기준이며 실제 지급액과 소폭 차이가 있을 수 있습니다.</p>
+  </div>
+
+  <button class="share-btn" onclick="share()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+    </svg>
+    이 계산기 공유하기
+  </button>
+
+  <div class="footer">
+    <p>삼성전자 2025년 4분기 배당금 공시 기준</p>
+    <p>보통주 566원 · 우선주 567원 (특별배당 포함)</p>
+  </div>
+
+</div>
+
+<div class="toast" id="toast">링크가 클립보드에 복사됐습니다</div>
+
+<script>
+var type = 'common';
+var DPS = { common: 566, preferred: 567 };
+
+function fmt(n) { return Math.floor(n).toLocaleString('ko-KR'); }
+
+function setType(t) {
+  type = t;
+  document.querySelectorAll('.tab').forEach(function(el, i) {
+    el.classList.toggle('active', (i === 0 && t === 'common') || (i === 1 && t === 'preferred'));
+  });
+  document.getElementById('dps-display').textContent = DPS[t] + '원';
+  calc();
+}
+
+function setShares(n) {
+  document.getElementById('shares').value = n;
+  calc();
+}
+
+function calc() {
+  var shares = parseInt(document.getElementById('shares').value) || 0;
+  var dps = DPS[type];
+  var gross = shares * dps;
+  var incomeTax = Math.floor(gross * 0.14);
+  var localTax = Math.floor(gross * 0.014);
+  var totalTax = incomeTax + localTax;
+  var net = gross - totalTax;
+
+  document.getElementById('gross-val').textContent = fmt(gross);
+  document.getElementById('tax-val').textContent = fmt(totalTax);
+  document.getElementById('net-val').innerHTML = fmt(net) + '<span>원</span>';
+  document.getElementById('net-detail').textContent = '배당소득세 ' + fmt(incomeTax) + '원 + 지방소득세 ' + fmt(localTax) + '원 차감';
+  document.getElementById('b-gross').textContent = fmt(gross) + '원';
+  document.getElementById('b-income').textContent = '— ' + fmt(incomeTax) + '원';
+  document.getElementById('b-local').textContent = '— ' + fmt(localTax) + '원';
+  document.getElementById('b-net').textContent = fmt(net) + '원';
+}
+
+function share() {
+  var url = window.location.href;
+  if (navigator.share) {
+    navigator.share({ title: '삼성전자 배당금 계산기 2025 Q4', text: '세후 실수령액을 바로 계산해 보세요!', url: url });
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(function() { showToast(); });
+  } else {
+    var el = document.createElement('textarea');
+    el.value = url;
+    document.body.appendChild(el);
+    el.select();
+    document.execCommand('copy');
+    document.body.removeChild(el);
+    showToast();
+  }
+}
+
+function showToast() {
+  var t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2500);
+}
+
+calc();
+</script>
+</body>
+</html>
